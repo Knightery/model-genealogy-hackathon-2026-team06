@@ -1,0 +1,26 @@
+[project]
+name = "model-genealogy-starter"
+version = "0.1.0"
+description = "Starter repository for the Constellation model genealogy hackathon"
+requires-python = ">=3.11"
+dependencies = ["accelerate>=1,<2", "nnterp[models]>=2,<3"]
+
+[build-system]
+requires = ["uv_build>=0.8.22,<0.9"]
+build-backend = "uv_build"
+
+[tool.uv.build-backend]
+module-name = "genealogy"
+
+[dependency-groups]
+dev = [
+    "pre-commit>=4.7.0",
+    "ruff>=0.14,<0.15",
+    "ty>=1.0.0",
+]
+
+[tool.ruff]
+line-length = 88
+
+[tool.ruff.lint]
+select = ["E", "F", "I"]
