@@ -1,5 +1,13 @@
 # Team and method
 
+## Human write-up (Edward)
+
+My goal was to use the weight space only. I sent a bunch of agents out to do research towards this goal, including working with Plato's Key, just looking at the weights, and am currently working on an approach which aims to attribute teachers from weights only on a lone model (i.e. NO comparison to a 'base model'). I assumed that given the recent research on weight-space programming and the research on attributing models to having been trained with Blackwell chips, it must be possible to also figure out distillation in the weight space.
+
+## AI write-up
+
+Everything below this line was written by the AI agents.
+
 Team members: Edward Liu (Team 5, node `team06`), working with AI coding agents: one orchestrator and more
 than twenty short-lived specialist agents, each with one question and a written spec.
 
