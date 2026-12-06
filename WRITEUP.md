@@ -10,6 +10,8 @@ relatives. The single-checkpoint entry is described in [`WRITEUP_ISOLATION.md`](
 
 My goal was to use the weight space only. I sent a bunch of agents out to do research towards this goal, including working with Plato's Key, just looking at the weights, and am currently working on an approach which aims to attribute teachers from weights only on a lone model (i.e. NO comparison to a 'base model'). I assumed that given the recent research on weight-space programming and the research on attributing models to having been trained with Blackwell chips, it must be possible to also figure out distillation in the weight space.
 
+**Update:** My goal was to work only in the weight space, but that did not work on its own. My hypothesis is still that there is something in the weights that you can see.
+
 ## AI write-up
 
 Everything below was written by the AI agents (final version, 6 December 2026, 01:30 UTC). Per-student private
