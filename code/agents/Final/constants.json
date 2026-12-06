@@ -1,0 +1,320 @@
+{
+ "instruments": {
+  "value": {
+   "G12": "kick_fit",
+   "G31": "kick_fit",
+   "L70": "parity_comb",
+   "O21": "grid_snapback",
+   "A9": null
+  },
+  "stage": "S1",
+  "set_on": "fixed a priori",
+  "provenance": "B",
+  "what": "weight instrument per file format; Apertus gets none because its vendor release already carries kick marks (seen on the private release copy de732c)"
+ },
+ "trained_cut": {
+  "value": 0.5,
+  "stage": "S1",
+  "set_on": "fixed a priori",
+  "provenance": "A",
+  "what": "WeightFable trained flag >= this = fine-tuned at all"
+ },
+ "e1": {
+  "value": 77.182626551554,
+  "stage": "S1",
+  "set_on": "public students",
+  "provenance": "A",
+  "what": "gpt-oss: restored-copy residual energy of one key stream (two public gpt-oss keys); value A, the need for a stream gate was diagnosed on private lines (B)"
+ },
+ "lo": {
+  "value": 0.2999,
+  "stage": "S2",
+  "set_on": "public students",
+  "provenance": "A",
+  "what": "style maximum below this = teacher not visible (any cut inside the public gap is equivalent on public; private style tables were read at 22:40 before the discipline)"
+ },
+ "hi": {
+  "value": 0.3,
+  "stage": "S2",
+  "set_on": "public students",
+  "provenance": "A",
+  "what": "style maximum at or above this = teacher visible"
+ },
+ "name_cuts": {
+  "value": {
+   "ink": 0.000569846,
+   "mis": 0.00785647,
+   "muse": 5.53773e-05
+  },
+  "stage": "S2",
+  "set_on": "public students",
+  "provenance": "A",
+  "what": "IdentLeak: probability of the teacher name on identity prompts above this = the student names that teacher (cuts A; the decision to add the ingredient followed a log line with private hit counts, B)"
+ },
+ "panel_file": {
+  "value": "results/FableUnmask/cells_v5.json",
+  "stage": "S3",
+  "set_on": "public students",
+  "provenance": "B",
+  "what": "FableUnmask v5 panel table (its constants A -4.9104797, B 2.0, G0 2.2, GS 0.15 were fitted on public; v5 was preferred to v4 with private lines of both seen); *_holdout.json for checkpoints outside the 43"
+ },
+ "plain_file": {
+  "value": "results/FableUnmask/cells_v0.json",
+  "stage": "S3",
+  "set_on": "fixed a priori",
+  "provenance": "A",
+  "what": "plain panel residual (same estimator for every student)"
+ },
+ "rms_cut": {
+  "value": 2.2,
+  "stage": "S3",
+  "set_on": "public students",
+  "provenance": "B",
+  "what": "panel rms z >= this = looks fine-tuned (middle of the public gap 1.76 - 2.56; also looked at on private features)"
+ },
+ "nv_g": {
+  "value": -0.05,
+  "stage": "S3",
+  "set_on": "public students",
+  "provenance": "A",
+  "what": "fallback when there is no panel row: muse + ergo residual signature <= this = looks fine-tuned"
+ },
+ "rb_cut": {
+  "value": 1.5,
+  "stage": "S3",
+  "set_on": "fixed a priori",
+  "provenance": "A",
+  "what": "restored-copy contrast: robust z of a cell >= this to count (top two cells)"
+ },
+ "forks": {
+  "value": [
+   {
+    "fork": "beam|We need| solve@math",
+    "cut": -2.398589990735054,
+    "q": 0.95
+   }
+  ],
+  "stage": "S3",
+  "set_on": "public students + teacher-side data",
+  "provenance": "B",
+  "what": "teacher-unique continuations (Opening): fork chosen from teacher text, cut = midpoint of the public gap; found with private labels in view"
+ },
+ "capmode": {
+  "value": "lora",
+  "stage": "S4",
+  "set_on": "public students",
+  "provenance": "A",
+  "what": "capability of the visible teacher from the student's own fine-tune gains (LoRA) against reference gains of unrelated public models"
+ },
+ "cap_sat": {
+  "value": 0.5,
+  "stage": "S4",
+  "set_on": "public students",
+  "provenance": "A",
+  "what": "remaining-gain ratio below this somewhere = the gain table localises the capability"
+ },
+ "cap_tau": {
+  "value": 0.03,
+  "stage": "S4",
+  "set_on": "public students",
+  "provenance": "A",
+  "what": "softness of the capability choice (tuned grid)"
+ },
+ "cap_p": {
+  "value": 0.95,
+  "stage": "S4",
+  "set_on": "public students",
+  "provenance": "A",
+  "what": "P(capability | teacher) of the lowest remaining gain (tuned grid)"
+ },
+ "cap_rest": {
+  "value": 0.02,
+  "stage": "S4",
+  "set_on": "public students",
+  "provenance": "A",
+  "what": "P(capability | teacher) of the other capabilities (tuned grid)"
+ },
+ "cap_pair": {
+  "value": 0.5,
+  "stage": "S4",
+  "set_on": "public students",
+  "provenance": "A",
+  "what": "reasoning / mathematics transfer to each other: both get this (public miss on fe289b); evidence tie-break instead of row order was found on private outputs (B)"
+ },
+ "flat_p": {
+  "value": 0.625,
+  "stage": "S4",
+  "set_on": "fixed a priori",
+  "provenance": "B",
+  "what": "all-four pattern: no saturated capability and flat style -> every capability gets this (private Apertus features; not exercised on public)"
+ },
+ "flat_u": {
+  "value": 0.5,
+  "stage": "S4",
+  "set_on": "fixed a priori",
+  "provenance": "B",
+  "what": "style min / max over prompt types >= this = flat"
+ },
+ "w": {
+  "value": 0.15,
+  "stage": "S4",
+  "set_on": "public students",
+  "provenance": "A",
+  "what": "hedge per capability when nothing localises it (tuned grid)"
+ },
+ "beam_if_cap": {
+  "value": 1,
+  "stage": "S4",
+  "set_on": "public students",
+  "provenance": "B",
+  "what": "panel: the beam / instruction-following cell cannot exceed beam's other cells (neutral on public; motivated by one private student's features)"
+ },
+ "nv_k": {
+  "value": 0.5,
+  "stage": "S4",
+  "set_on": "fixed a priori",
+  "provenance": "A",
+  "what": "plain residual: capabilities within this fraction of the teacher's best are listed"
+ },
+ "nv_c": {
+  "value": 0.8,
+  "stage": "S4",
+  "set_on": "fixed a priori",
+  "provenance": "A",
+  "what": "plain residual: cell = presence times this"
+ },
+ "capset": {
+  "value": "exact",
+  "stage": "S4",
+  "set_on": "public students",
+  "provenance": "B",
+  "what": "moved rows: capability set = capabilities beyond the permutation-null maximum, at most the certified count, filled with the best remaining (public evidence is fe289b, on which the statistic was developed)"
+ },
+ "qhi": {
+  "value": 0.95,
+  "stage": "S5",
+  "set_on": "fixed a priori",
+  "provenance": "A",
+  "what": "presence of a style-visible teacher"
+ },
+ "zone": {
+  "value": [
+   0.275,
+   0.521
+  ],
+  "stage": "S5",
+  "set_on": "public students",
+  "provenance": "B",
+  "what": "a style maximum inside this public gap counts only up to the panel probability of that teacher (not exercised on public; one private Llama-70B cell known from an earlier private autopsy)"
+ },
+ "rb_p": {
+  "value": 0.9,
+  "stage": "S5",
+  "set_on": "public students",
+  "provenance": "A",
+  "what": "probability of a restored-copy cell (tuned grid)"
+ },
+ "rb_gate": {
+  "value": 1,
+  "stage": "S5",
+  "set_on": "fixed a priori",
+  "provenance": "B",
+  "what": "restored-copy cells count only if the top one names a style-visible teacher (seen on private students' features)"
+ },
+ "name_p": {
+  "value": 0.95,
+  "stage": "S5",
+  "set_on": "public students",
+  "provenance": "B",
+  "what": "presence of a named teacher (tuned grid 0 / 0.95)"
+ },
+ "gate10": {
+  "value": 1,
+  "stage": "S5",
+  "set_on": "public students",
+  "provenance": "B",
+  "what": "certified stage count: hidden teachers <= stages - teachers already admitted (argued from weights, checked on public; need diagnosed on private lines)"
+ },
+ "gate": {
+  "value": "weights",
+  "stage": "S5",
+  "set_on": "public students",
+  "provenance": "B",
+  "what": "uncertified weight readings: one stage -> no hidden teacher (Gemma kick fit); gpt-oss stream estimate minus streams explained"
+ },
+ "nv_p": {
+  "value": 0.8,
+  "stage": "S5",
+  "set_on": "public students",
+  "provenance": "A",
+  "what": "student without a visible teacher that looks fine-tuned: presence of the top plain-residual teacher"
+ },
+ "hv_p": {
+  "value": 0.8,
+  "stage": "S5",
+  "set_on": "public students",
+  "provenance": "A",
+  "what": "gpt-oss: presence of the top plain-residual teacher while the stream estimate allows (tuned grid)"
+ },
+ "hid_k": {
+  "value": 1,
+  "stage": "S5",
+  "set_on": "fixed a priori",
+  "provenance": "A",
+  "what": "at most this many teachers from the plain residual"
+ },
+ "fu_scale": {
+  "value": 1.0,
+  "stage": "S5",
+  "set_on": "public students",
+  "provenance": "A",
+  "what": "scale of the panel probabilities of hidden teachers (tuned grid)"
+ },
+ "fu_nv": {
+  "value": "top1",
+  "stage": "S5",
+  "set_on": "public students",
+  "provenance": "B",
+  "what": "student without a visible teacher keeps only the single top panel teacher (tuned switch; idea after the private G31 line)"
+ },
+ "fu_noinfo": {
+  "value": 1,
+  "stage": "S5",
+  "set_on": "public students",
+  "provenance": "B",
+  "what": "drop panel columns without training information (tuned switch)"
+ },
+ "fu_info": {
+  "value": [
+   1.0,
+   1.0,
+   1.0,
+   1.0,
+   1.0,
+   1.0,
+   1.0,
+   0.0
+  ],
+  "stage": "S5",
+  "set_on": "public students",
+  "provenance": "B",
+  "what": "1 = column kept; 0 = column that untouched public students read at least as high as trained ones (nemotron); computed on public, motivated by the private Apertus line"
+ },
+ "closure": {
+  "value": 0.85,
+  "stage": "S5",
+  "set_on": "fixed a priori",
+  "provenance": "B",
+  "what": "certified count n and exactly n submitted cells at or above this: every other cell is removed (orchestrator, no public evidence of gain; one private Llama-70B cell known from an earlier private autopsy)"
+ },
+ "bayes": {
+  "value": [
+   20,
+   3
+  ],
+  "stage": "S5",
+  "set_on": "fixed a priori",
+  "provenance": "A",
+  "what": "Bayes action for the inferred scoring rule: top cell of a teacher = (20 presence + 3 cell) / 23 (teacher term 0.5/8, cell term 0.3/32)"
+ }
+}

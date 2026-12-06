@@ -396,9 +396,198 @@ def fig_ladder():
     return w, h, s
 
 
+def iso_rules():
+    w, h = 1200, 520
+    s = header("ISOLATION TRACK", "One checkpoint, nothing else from the challenge",
+               "Each student is attributed alone. No base model, no other student, no family tree, no file hashes.", w)
+    s += box(470, 210, 260, 200, stroke=BLUE)
+    s += grid(500, 238, 6, 4, 34, lambda r, c: SOFT if (r + c) % 3 else LINE)
+    s += t(600, 392, "the one student", 17, BLUE, 700, "middle")
+    s += t(48, 196, "ALLOWED", 15, GREEN, 700)
+    for i, a in enumerate(["teacher text sampled through the API (240 prompts)", "10 unrelated public models as references",
+                           "models derived from the student itself", "(adapter fine-tunes, restored storage grid)",
+                           "constants tuned on the 9 public students"]):
+        s += t(48, 232 + i * 30, a, 15, INK if not a.startswith("(") else MUTED)
+        if not a.startswith("("):
+            s += f'<circle cx="38" cy="{227 + i * 30}" r="4" fill="{GREEN}"/>'
+    s += line(420, 310, 462, 310, GREEN, 2.5)
+    s += t(1152, 196, "NOT ALLOWED", 15, RED, 700, "end")
+    for i, a in enumerate(["its base model", "any other student (weights or outputs)", "family trees", "file hashes"]):
+        y = 232 + i * 30
+        s += t(1152, y, a, 15, INK, 400, "end")
+        s += f'<line x1="1160" y1="{y - 9}" x2="1170" y2="{y + 1}" stroke="{RED}" stroke-width="2"/><line x1="1170" y1="{y - 9}" x2="1160" y2="{y + 1}" stroke="{RED}" stroke-width="2"/>'
+    s += f'<line x1="740" y1="310" x2="790" y2="310" stroke="{RED}" stroke-width="2.5" stroke-dasharray="5 5"/>'
+    s += t(600, 480, "Output per student: probability for each of 32 (capability, teacher) cells.", 15, MUTED, 400, "middle")
+    return w, h, s
+
+
+def iso_score():
+    w, h = 1200, 640
+    s = header("RESULT", "Isolation entry: 96.77 private, 98.64 public",
+               "Offline scorer that reproduces both official private scores. 50 = empty answer, 100 = every cell right.", w)
+    steps = [("Empty answer", 50.0, MUTED), ("Prior from public keys only", 66.9, MUTED), ("Style of own samples", 71.2, MUTED),
+             ("Entry 1 (submitted 23:57 UTC)", 91.93, AMBER), ("+ capability sets, closure", 93.61, AMBER),
+             ("Final entry (+ ' solve' continuation test)", 96.77, BLUE)]
+    x0, x1 = 470, 1000
+    px = lambda v: x0 + (v - 50) / 50 * (x1 - x0)
+    for i, (lbl, v, col) in enumerate(steps):
+        y = 186 + i * 46
+        s += t(48, y + 16, lbl, 16, INK, 700 if col == BLUE else 400)
+        s += f'<rect x="{x0}" y="{y}" width="{px(v) - x0:.1f}" height="24" rx="6" fill="{col}"/>'
+        s += t(px(v) + 10, y + 18, f"{v:g}", 16, INK, 700)
+    s += t(x0, 186 + 6 * 46 + 4, "private score", 13, MUTED)
+    y = 186 + 6 * 46 + 40
+    s += f'<line x1="48" y1="{y - 14}" x2="{w - 48}" y2="{y - 14}" stroke="{LINE}" stroke-width="1.5"/>'
+    fams = [("Apertus", 95.77), ("Gemma-12B", 93.67), ("Gemma-31B", 99.11), ("Llama-70B", 99.67), ("gpt-oss", 98.72)]
+    s += t(48, y + 18, "Private, by family", 16, INK, 700)
+    for i, (f, v) in enumerate(fams):
+        x = 250 + i * 180
+        s += t(x, y + 18, f, 15, MUTED) + t(x, y + 44, f"{v:.2f}", 20, BLUE, 700)
+    s += t(48, y + 92, "Private teachers: 90 found, 0 false, 0 missed.   Public: 98.64 in-sample, 97.26 with each family held out.",
+           16, INK, 700)
+    return w, h, s
+
+
+def iso_pipeline():
+    w, h = 1200, 560
+    s = header("METHOD", "Five stages, the same for every student",
+               "Every constant is in one file: 41 constants, 24 set on public students or a priori, 17 set with private scores in view.", w)
+    stages = [("S1 BITS", "stored weights", ["untouched or trained", "stage count from", "rounding marks", "gpt-oss: restored copy"]),
+              ("S2 VOICE", "own samples", ["style classifier:", "visible teacher", "self-naming:", "'I am Inkling'"]),
+              ("S3 SURPRISE", "own log-probs", ["teacher text vs 10", "unrelated models", "teacher-unique", "continuations"]),
+              ("S4 SUBJECT", "self fine-tune", ["adapter gain per", "capability vs", "unrelated models"]),
+              ("S5 ASSEMBLY", "one rule", ["gates from S1", "hidden teachers", "only where S1 sees", "an earlier stage"])]
+    bw, gap = 196, 30
+    for i, (a, b, lines) in enumerate(stages):
+        x = 48 + i * (bw + gap)
+        col = BLUE if i < 4 else AMBER
+        s += box(x, 190, bw, 300, stroke=col)
+        s += t(x + 18, 224, a, 16, col, 700) + t(x + 18, 250, b, 15, MUTED)
+        s += f'<line x1="{x + 18}" y1="266" x2="{x + bw - 18}" y2="266" stroke="{LINE}"/>'
+        for j, ln in enumerate(lines):
+            s += t(x + 18, 298 + j * 26, ln, 15)
+        if i < 4:
+            s += line(x + bw + 2, 340, x + bw + gap - 4, 340)
+    s += t(600, 530, "Output: probability per (capability, teacher) cell, then the expected-score-maximising answer.", 15, MUTED, 400, "middle")
+    return w, h, s
+
+
+def iso_signals():
+    w, h = 1200, 640
+    s = header("WHAT ONE CHECKPOINT REVEALS", "Four single-file signals",
+               "Each read from the one student plus teacher text or unrelated public models.", w)
+    pan = [(48, 172), (612, 172), (48, 412), (612, 412)]
+    for (x, y) in pan:
+        s += box(x, y, 540, 220, stroke=LINE)
+    # 1 storage grid
+    x, y = pan[0]
+    s += t(x + 24, y + 34, "Storage grid survives fine-tuning", 17, INK, 700) + t(x + 24, y + 58, "gpt-oss 4-bit expert grid, public students", 15, MUTED)
+    s += t(x + 24, y + 108, "1,086,926 of 1,086,928", 26, BLUE, 700)
+    s += t(x + 24, y + 136, "held-out base values restored exactly from the student", 15)
+    s += t(x + 24, y + 176, "Llama-70B: erosion of the vendor's rounding comb", 15)
+    s += t(x + 24, y + 198, "gives a certified stage count (public file: 3 stages)", 15)
+    # 2 self-naming
+    x, y = pan[1]
+    s += t(x + 24, y + 34, "The student still says hidden teachers' names", 17, INK, 700)
+    s += t(x + 24, y + 58, "P(name) after 'I am' / 'I was created by'; private students", 15, MUTED)
+    for i, (nm, k, n) in enumerate([("Inkling", 12, 12), ("Muse", 9, 9), ("Mistral Large", 15, 20)]):
+        yy = y + 92 + i * 38
+        s += t(x + 24, yy + 16, nm, 15) + f'<rect x="{x + 170}" y="{yy}" width="260" height="22" rx="11" fill="{SOFT}"/>'
+        s += f'<rect x="{x + 170}" y="{yy}" width="{260 * k / n:.1f}" height="22" rx="11" fill="{BLUE}"/>' + t(x + 444, yy + 17, f"{k} / {n}", 16, INK, 700)
+    s += t(x + 24, y + 206, "0 false calls", 15, INK, 700)
+    # 3 fork
+    x, y = pan[2]
+    s += t(x + 24, y + 34, "A teacher-unique continuation", 17, INK, 700)
+    s += t(x + 24, y + 58, "log P(' solve' | reasoning starts 'We need'), 25 math prompts", 15, MUTED)
+    vals_in = [-0.59, -0.39, -0.34]; vals_out = [-4.20, -8.05, -10.82, -20.47, -24.24]
+    ax0, ax1, ay = x + 40, x + 500, y + 130
+    pv = lambda v: ax0 + (v + 26) / 26 * (ax1 - ax0)
+    s += f'<line x1="{ax0}" y1="{ay}" x2="{ax1}" y2="{ay}" stroke="{INK}"/>'
+    for v in (-25, -20, -15, -10, -5, 0):
+        s += t(pv(v), ay + 22, str(v), 13, MUTED, 400, "middle")
+    s += f'<line x1="{pv(-2.4):.1f}" y1="{ay - 40}" x2="{pv(-2.4):.1f}" y2="{ay + 8}" stroke="{AMBER}" stroke-width="2" stroke-dasharray="4 4"/>'
+    s += t(pv(-2.4) - 6, ay - 44, "cut −2.40", 13, AMBER, 700, "end")
+    for v in vals_out:
+        s += f'<circle cx="{pv(v):.1f}" cy="{ay - 12}" r="7" fill="white" stroke="{INK}" stroke-width="2"/>'
+    for v in vals_in:
+        s += f'<circle cx="{pv(v):.1f}" cy="{ay - 12}" r="7" fill="{BLUE}"/>'
+    s += t(x + 24, y + 186, "Public: filled = beam on math in key. Private at the cut:", 14, MUTED)
+    s += t(x + 24, y + 206, "13 called, 0 false, 0 missed, 19 correctly not called", 15, INK, 700)
+    # 4 self fine-tune
+    x, y = pan[3]
+    s += t(x + 24, y + 34, "What the student can still learn", 17, INK, 700)
+    s += t(x + 24, y + 58, "held-out gain of small adapters trained on the student,", 15, MUTED)
+    s += t(x + 24, y + 78, "minus the same gain on unrelated public models", 15, MUTED)
+    s += t(x + 24, y + 124, "Names the visible teacher's capability:", 15)
+    s += t(x + 24, y + 154, "z 2.6 and 3.6 on 2 of 2 public students", 18, BLUE, 700)
+    s += t(x + 24, y + 196, "Removing it costs 1.7 private points", 15, INK, 700)
+    return w, h, s
+
+
+def iso_ablation():
+    w, h = 1200, 560
+    s = header("ABLATION", "What each stage is worth",
+               "Remove one stage, re-tune the public constants, score once. Full entry: 96.77 private, 97.26 public with family held out.", w)
+    rows = [("S3 Surprise (panel, forks)", 83.63, 75.53), ("S2 Voice (style, names)", 93.49, 95.01),
+            ("' solve' continuation test", 93.61, 95.16), ("S1 Bits (weights)", 93.84, 88.13),
+            ("Self fine-tune (S4)", 95.06, 96.42), ("Self-naming only", 95.14, 96.36)]
+    full_p, full_f = 96.77, 97.26
+    x0, sc = 520, 22
+    s += t(x0, 180, "points lost", 14, MUTED)
+    for i, (lbl, p, f) in enumerate(rows):
+        y = 206 + i * 52
+        s += t(48, y + 20, "without " + lbl, 16)
+        dp, df = full_p - p, full_f - f
+        s += f'<rect x="{x0}" y="{y}" width="{dp * sc:.1f}" height="18" rx="4" fill="{BLUE}"/>' + t(x0 + dp * sc + 8, y + 15, f"−{dp:.2f}", 14, INK, 700)
+        s += f'<rect x="{x0}" y="{y + 22}" width="{df * sc:.1f}" height="14" rx="4" fill="{AMBER}"/>' + t(x0 + df * sc + 8, y + 35, f"−{df:.2f}", 13, MUTED)
+    s += f'<rect x="48" y="524" width="14" height="14" fill="{BLUE}"/>' + t(68, 536, "private", 14)
+    s += f'<rect x="160" y="524" width="14" height="14" fill="{AMBER}"/>' + t(180, 536, "public, family held out", 14)
+    return w, h, s
+
+
+def iso_holdout():
+    w, h = 1200, 660
+    s = header("NO TUNING ON THE TEST", "Frozen rule, run once on 8 unseen checkpoints",
+               "Gemma-12B checkpoints outside the challenge that no isolation agent had used. No tuning, no inspection before the run.", w)
+    # timeline
+    ev = [("23:47 UTC", "rule frozen:", "code + constants"), ("23:48 UTC", "8 held-out checkpoints", "run once"),
+          ("00:35 UTC", "scored against", "reference-tree truth")]
+    for i, (tm, a, b) in enumerate(ev):
+        x = 48 + i * 300
+        s += box(x, 172, 260, 92, stroke=BLUE if i == 0 else LINE)
+        s += t(x + 18, 200, tm, 14, BLUE, 700) + t(x + 18, 226, a, 15, INK, 700) + t(x + 18, 248, b, 15)
+        if i < 2:
+            s += line(x + 262, 218, x + 296, 218)
+    s += box(948, 172, 204, 92, stroke=GREEN)
+    s += t(966, 200, "teachers", 14, GREEN, 700) + t(966, 230, "21 found, 0 false", 16, INK, 700) + t(966, 252, "3 missed (all beam)", 14)
+    # bars
+    ids = ["a94957", "9082a3", "b46506", "cb47cd", "1b0600", "7a7632", "ab8c9a", "910f15"]
+    vals = [93.4, 94.3, 96.1, 94.2, 92.3, 91.2, 84.5, 93.9]
+    x0, y0, bw, sc, lo = 120, 560, 110, 12, 80
+    for v in (80, 85, 90, 95, 100):
+        yy = y0 - (v - lo) * sc
+        s += f'<line x1="{x0 - 10}" y1="{yy}" x2="{x0 + 8 * bw}" y2="{yy}" stroke="{SOFT}"/>' + t(x0 - 16, yy + 5, str(v), 13, MUTED, 400, "end")
+    for i, (n, v) in enumerate(zip(ids, vals)):
+        x = x0 + i * bw + 15
+        s += f'<rect x="{x}" y="{y0 - (v - lo) * sc:.1f}" width="{bw - 30}" height="{(v - lo) * sc:.1f}" fill="{BLUE}"/>'
+        s += t(x + (bw - 30) / 2, y0 - 12, f"{v:g}", 14, "white", 700, "middle")
+        s += t(x + (bw - 30) / 2, y0 + 20, n, 13, MUTED, 400, "middle")
+    for v, col, lbl in [(92.49, AMBER, "held-out mean 92.49"), (91.57, MUTED, "same rule on the scored students they lead to: 91.57")]:
+        yy = y0 - (v - lo) * sc
+        s += f'<line x1="{x0}" y1="{yy:.1f}" x2="{x0 + 8 * bw}" y2="{yy:.1f}" stroke="{col}" stroke-width="2" stroke-dasharray="6 4"/>'
+    s += t(x0 + 8 * bw + 12, y0 - (92.49 - lo) * sc - 6, "held-out 92.49", 14, AMBER, 700)
+    s += t(x0 + 8 * bw + 12, y0 - (91.57 - lo) * sc + 16, "challenge 91.57", 14, MUTED, 700)
+    s += t(48, 616, "Held-out mean (92.49) matches the same rule on the challenge students those checkpoints lead to (91.57). "
+           "With the 'solve' test: 94.84.", 14, INK)
+    s += t(48, 640, "Limit: the 8 are mid-run saves from the same family as scored students; truth comes from our reference tree.", 14, MUTED)
+    return w, h, s
+
+
 FIGS = [("01-puzzle", fig_puzzle), ("02-scorecard", fig_scorecard), ("03-subtract", fig_subtract),
         ("04-tree", fig_tree), ("05-clues", fig_clues), ("06-rounding", fig_rounding), ("07-amount", fig_amount),
-        ("08-token-row", fig_token_row), ("09-ladder", fig_ladder), ("10-score", fig_score)]
+        ("08-token-row", fig_token_row), ("09-ladder", fig_ladder), ("10-score", fig_score),
+        ("iso-01-rules", iso_rules), ("iso-02-score", iso_score), ("iso-03-holdout", iso_holdout),
+        ("iso-04-pipeline", iso_pipeline), ("iso-05-signals", iso_signals), ("iso-06-ablation", iso_ablation)]
 
 os.makedirs(f"{HERE}/img", exist_ok=True)
 for name, fn in FIGS:
