@@ -474,7 +474,7 @@ def iso_pipeline():
 
 def iso_signals():
     w, h = 1200, 700
-    s = header("WHAT ONE CHECKPOINT REVEALS", "Four single-file signals",
+    s = header("WHAT ONE CHECKPOINT REVEALS", "Four things a single checkpoint gives away",
                "Each read from the one student plus teacher text or unrelated public models.", w)
     pan = [(48, 172), (612, 172), (48, 412), (612, 412)]
     for (x, y) in pan:
@@ -529,7 +529,7 @@ def iso_signals():
 
 def iso_ablation():
     w, h = 1200, 560
-    s = header("ABLATION", "What each stage is worth",
+    s = header("ABLATION", "Every stage earns its place: points lost without it",
                "Remove one stage, re-tune the public constants, score once. Full entry: 96.77 private, 97.26 public with family held out.", w)
     rows = [("S3 Surprise (panel, forks)", 83.63, 75.53), ("S2 Voice (style, names)", 93.49, 95.01),
             ("' solve' continuation test", 93.61, 95.16), ("S1 Bits (weights)", 93.84, 88.13),
