@@ -530,7 +530,7 @@ def iso_signals():
 def iso_ablation():
     w, h = 1200, 560
     s = header("ABLATION", "Every stage earns its place: points lost without it",
-               "Remove one stage, re-tune the public constants, score once. Full entry: 96.77 private, 97.26 public with family held out.", w)
+               "Remove one stage, re-tune the public constants, score once. Pipeline before token amounts: 96.77 private, 97.26 public (family held out).", w)
     rows = [("S3 Surprise (panel, forks)", 83.63, 75.53), ("S2 Voice (style, names)", 93.49, 95.01),
             ("' solve' continuation test", 93.61, 95.16), ("S1 Bits (weights)", 93.84, 88.13),
             ("Self fine-tune (S4)", 95.06, 96.42), ("Self-naming only", 95.14, 96.36)]
