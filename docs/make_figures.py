@@ -653,11 +653,52 @@ def iso_summary():
          ("Every constant labelled", "24 public or a priori; 17 marked", "as set after private results")], GREEN)
 
 
+def iso_grid():
+    import json
+    d = json.load(open(f"{HERE}/public_grid.json"))  # the 9 public students: our probabilities and the public answer keys
+    S = d["students"]
+    w, h = 1200, 640
+    s = header("OUTPUT", "The answer for the 9 public students, next to the truth",
+               "One grid per student: 4 capabilities by 8 teachers. Each student was attributed alone.", w)
+    ab = ["La", "Be", "In", "Mu", "Er", "Ma", "L3", "Ne"]
+    rl = ["R", "M", "IF", "A"]
+    for k, st in enumerate(S):
+        gx = 78 + (k % 5) * 222
+        y0 = 236 if k < 5 else 440
+        s += t(gx, y0 - 34, st["id"], 15, INK, 700) + t(gx + 62, y0 - 34, st["family"], 13, MUTED)
+        for c in range(8):
+            s += t(gx + c * 24 + 11, y0 - 8, ab[c], 11, MUTED, 400, "middle")
+        for r in range(4):
+            s += t(gx - 6, y0 + r * 24 + 16, rl[r], 12, MUTED, 400, "end")
+            for c in range(8):
+                x, y, p = gx + c * 24, y0 + r * 24, st["p"][r][c]
+                s += f'<rect x="{x}" y="{y}" width="22" height="22" rx="3" fill="{SOFT}"/>'
+                if p >= 0.02:
+                    s += f'<rect x="{x}" y="{y}" width="22" height="22" rx="3" fill="{BLUE}" fill-opacity="{p:.2f}"/>'
+                if st["truth"][r][c]:
+                    s += f'<rect x="{x + 1.5}" y="{y + 1.5}" width="19" height="19" rx="3" fill="none" stroke="{AMBER}" stroke-width="3"/>'
+    cells = [(st["truth"][r][c], st["p"][r][c]) for st in S for r in range(4) for c in range(8)]
+    teach = [(any(st["truth"][r][c] for r in range(4)), max(st["p"][r][c] for r in range(4))) for st in S for c in range(8)]
+    cnt = lambda rows: (sum(1 for tr, p in rows if tr and p >= 0.5), sum(1 for tr, p in rows if tr), sum(1 for tr, p in rows if not tr and p >= 0.5))
+    lx = 966
+    s += f'<rect x="{lx}" y="408" width="18" height="18" rx="3" fill="{BLUE}"/>' + t(lx + 28, 422, "our probability", 14)
+    s += f'<rect x="{lx + 1.5}" y="437.5" width="15" height="15" rx="3" fill="none" stroke="{AMBER}" stroke-width="3"/>' + t(lx + 28, 450, "true cell (answer key)", 14)
+    a, b, c = cnt(teach)
+    s += t(lx, 490, f"Teachers: {a} of {b}, {c} false", 15, INK, 700)
+    a, b, c = cnt(cells)
+    s += t(lx, 514, f"Cells: {a} of {b}, {c} false", 15, INK, 700)
+    s += t(lx, 536, "(probability 0.5 or more)", 13, MUTED)
+    s += t(48, 600, "Teachers: La large, Be beam, In inkling, Mu muse, Er ergo, Ma maverick, L3 large3, Ne nemotron. "
+           "Rows: reasoning, math, instruction following, agentic.", 13, MUTED)
+    return w, h, s
+
+
 FIGS = [("00-summary", fig_summary), ("01-puzzle", fig_puzzle), ("02-scorecard", fig_scorecard), ("03-subtract", fig_subtract),
         ("04-tree", fig_tree), ("05-clues", fig_clues), ("06-rounding", fig_rounding), ("07-amount", fig_amount),
         ("08-token-row", fig_token_row), ("09-ladder", fig_ladder), ("10-score", fig_score),
         ("iso-00-summary", iso_summary), ("iso-01-rules", iso_rules), ("iso-02-score", iso_score), ("iso-03-holdout", iso_holdout),
-        ("iso-04-pipeline", iso_pipeline), ("iso-05-signals", iso_signals), ("iso-06-ablation", iso_ablation)]
+        ("iso-04-pipeline", iso_pipeline), ("iso-05-signals", iso_signals), ("iso-06-ablation", iso_ablation),
+        ("iso-07-grid", iso_grid)]
 
 os.makedirs(f"{HERE}/img", exist_ok=True)
 for name, fn in FIGS:

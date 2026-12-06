@@ -35,6 +35,8 @@ rule fitted on public keys only (`code/agents/AmountGate/amount.py`).
 
 ![Result: 96.81 private, 98.75 public, scored by the server](docs/img/iso-02-score.png)
 
+![The 9 public students: our probabilities next to the public answer keys](docs/img/iso-07-grid.png)
+
 ### Guarding against overfitting to the scorer
 
 ![Frozen rule run once on 8 held-out checkpoints](docs/img/iso-03-holdout.png)
