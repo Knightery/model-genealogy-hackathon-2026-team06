@@ -122,14 +122,7 @@ DEC = np.searchsorted(np.quantile(ABAR, np.linspace(0, 1, 11)[1:-1]), ABAR)  # a
 # ------------------------------------------------------------------ dictionary and tests
 G12_LATER = [s for s in META if META[s]["family"] == "G12" and META[s]["streams"][0][0] == "UNLISTED"]
 G31_LATER = [s for s in META if META[s]["family"] == "G31" and META[s]["streams"][0][0] == "UNLISTED"]
-DICT = {
-    "IF": ["G12:c6777c>5ba3ff", "G12:7bb2db>e1242b", "G12:c6777c>378bfb", "G12:7bb2db>d0f25b",
-           "O21:9e85d3>d13727", "L70:base>9a2b75"],
-    "reasoning": ["G12:c6777c>81ae97", "G12:7bb2db>fa705e", "G12:c6777c>a39835", "G12:7bb2db>b38a45",
-                  "L70:fb32c4>fe289b"],
-    "math": ["O21:base>9e85d3", "L70:9a2b75>fb32c4"],
-    "agentic": G12_LATER + G31_LATER,
-}
+exec(__import__("pathlib").Path(__file__).with_name("_private_mixlab.py").read_text())  # private-split labels, published after the deadline
 MIXES = ["G12:1332fa>c6777c", "G12:1332fa>7bb2db", "G31:f1321c>fc7a68", "G31:f1321c>13b7fe", "G31:f1321c>f1a05b",
          "A9:de732c>9bce30", "A9:9bce30>7bfc48", "A9:7bfc48>627607"]
 ANOM = "O21:d13727>5ea7dc"

@@ -51,8 +51,8 @@ one labelled stage of the same text type.
   `Dither/wgsim.py` (rounding model); `Lexicon/fp.py` (vocabulary rows); `Main/microscope.py`,
   `Main/dose_clock.py` (token amounts); `Main/momentum_clock.py`, `Main/adam_quantum3.py` (optimizer steps);
   `Scorer/scoremodel.py`, `code/scripts/make_submission.py` (scoring, submission); `code/lib/wg.py`
-  (checkpoint loader). Figures: `python docs/make_figures.py`. Twelve scripts that hard-code private labels
-  (submission builders and label tables) are added after the deadline.
+  (checkpoint loader). Figures: `python docs/make_figures.py`. Tables of private-split labels sit in
+  `_private_*.py` files next to the scripts that load them; those files are added after the deadline.
 - Model IDs and commit revisions: the 43 scored `henryac/<id>` checkpoints as cached on the node; the 8
   non-challenge Gemma-12B intermediates; public bases `google/gemma-4-31B-it`, Apertus v1.5 8B,
   `openai/gpt-oss-20b`, Llama 3.1 70B Instruct, and the public Gemma-12B zero-teacher control.
