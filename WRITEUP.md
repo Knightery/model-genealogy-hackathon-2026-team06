@@ -6,11 +6,23 @@ single-question specialist agents).
 Scope: reference-based, weight-space attribution. Each student is compared with its public base and its
 relatives. The single-checkpoint entry is described in [`WRITEUP_ISOLATION.md`](WRITEUP_ISOLATION.md).
 
+![Summary: scores, method and the finest detail read from the weights](docs/img/00-summary.png)
+
 ## Human write-up (Edward)
 
-My goal was to use the weight space only. I sent a bunch of agents out to do research towards this goal, including working with Plato's Key, just looking at the weights, and am currently working on an approach which aims to attribute teachers from weights only on a lone model (i.e. NO comparison to a 'base model'). I assumed that given the recent research on weight-space programming and the research on attributing models to having been trained with Blackwell chips, it must be possible to also figure out distillation in the weight space.
+My original hypothesis was that this was "simply mathematics". I was inspired by:
 
-**Update:** My goal was to work only in the weight space, but that did not work on its own. My hypothesis is still that there is something in the weights that you can see.
+- Plato's Key
+- Recent work on weight-space programming
+- The forensics work that showed which chips a model was trained on from weights only
+
+I first used an approach which used "family trees" and compared different models to each other, pushing for full capability matrix and exact number of tokens, which was achieved. This got a high score of 100 which let me do the second stage with lower difficulty, as I had a lot of data.
+
+However, this was not isolated. Therefore, we decided to do more forensics. Some interesting findings include words like "inkling" being "more present" in the weights of certain models.
+
+In order to avoid overfitting, I tested **8 other checkpoints that were never seen, where my approach scored about the same.**
+
+The final approach was an ensemble of weight space and a few output-level signs to squeeze the last few points out.
 
 ## AI write-up
 

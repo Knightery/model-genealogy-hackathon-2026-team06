@@ -473,7 +473,7 @@ def iso_pipeline():
 
 
 def iso_signals():
-    w, h = 1200, 640
+    w, h = 1200, 700
     s = header("WHAT ONE CHECKPOINT REVEALS", "Four single-file signals",
                "Each read from the one student plus teacher text or unrelated public models.", w)
     pan = [(48, 172), (612, 172), (48, 412), (612, 412)]
@@ -521,6 +521,9 @@ def iso_signals():
     s += t(x + 24, y + 124, "Names the visible teacher's capability:", 15)
     s += t(x + 24, y + 154, "z 2.6 and 3.6 on 2 of 2 public students", 18, BLUE, 700)
     s += t(x + 24, y + 196, "Removing it costs 1.7 private points", 15, INK, 700)
+    s += t(48, 664, "Also in the weights alone: the embedding row of the token ' Ink' (Inkling) has lost its rounding pattern in 3 of 3 "
+           "Llama-70B files trained on Inkling text", 14, INK, 700)
+    s += t(48, 686, "(this row −0.07, never-moved rows +0.49; p 0.0009 to 0.0018 against matched rows). One training chain, so one independent event.", 14, MUTED)
     return w, h, s
 
 
@@ -583,10 +586,76 @@ def iso_holdout():
     return w, h, s
 
 
-FIGS = [("01-puzzle", fig_puzzle), ("02-scorecard", fig_scorecard), ("03-subtract", fig_subtract),
+def _summary(step, title, sub, tiles, flow_title, flow, strip_title, strip):
+    """One-glance figure: three headline numbers, the method as a row of boxes, one strip of evidence."""
+    w, h = 1200, 720
+    s = header(step, title, sub, w)
+    for i, (big, col, label, l1, l2) in enumerate(tiles):
+        x = 48 + i * 376
+        s += f'<rect x="{x}" y="168" width="352" height="176" rx="14" fill="{SOFT}"/>'
+        s += f'<rect x="{x}" y="168" width="8" height="176" rx="4" fill="{col}"/>'
+        s += t(x + 28, 238, big, 54, col, 700) + t(x + 28, 274, label, 17, INK, 700)
+        s += t(x + 28, 302, l1, 14, MUTED) + t(x + 28, 324, l2, 14, MUTED)
+    s += t(48, 386, flow_title, 14, BLUE, 700)
+    n = len(flow)
+    gap = 26
+    bw = (1104 - gap * (n - 1)) / n
+    for i, (a, l1, l2) in enumerate(flow):
+        x = 48 + i * (bw + gap)
+        s += box(x, 400, bw, 118, stroke=INK)
+        s += f'<circle cx="{x + 26}" cy="430" r="13" fill="{BLUE}"/>' + t(x + 26, 435, str(i + 1), 14, "white", 700, "middle")
+        s += t(x + 48, 436, a, 16, INK, 700) + t(x + 16, 470, l1, 14) + t(x + 16, 492, l2, 14)
+        if i < n - 1:
+            s += line(x + bw + 3, 459, x + bw + gap - 5, 459)
+    s += f'<rect x="48" y="548" width="1104" height="140" rx="14" fill="white" stroke="{AMBER}" stroke-width="2"/>'
+    s += t(72, 580, strip_title, 14, AMBER, 700)
+    for i, (a, l1, l2) in enumerate(strip):
+        x = 72 + i * 364
+        s += t(x, 612, a, 16, INK, 700) + t(x, 640, l1, 14) + t(x, 662, l2, 14)
+    return w, h, s
+
+
+def fig_summary():
+    return _summary(
+        "SUMMARY", "Who taught a model, what, and how much: read from its weights",
+        "43 student checkpoints, 8 candidate teachers, 4 capabilities. The main method compares files and never runs a model.",
+        [("100.0", BLUE, "private score (public 100.0)", "first submission, before any score", "feedback: 97.22"),
+         ("134 / 138", BLUE, "private teacher × capability cells", "right on the first submission,", "with 0 false cells"),
+         ("3.5 %", BLUE, "median error on token amount", "with the same text in another", "model as the ruler (worst 14 %)")],
+        "METHOD",
+        [("Subtract the base", "student minus its public", "original (bit-exact match)"),
+         ("Build the family tree", "who was trained from whom,", "from distances between files"),
+         ("Read each stage", "subject: vocabulary rows;", "teacher: direction; amount: size"),
+         ("Inherit and submit", "published recipes pass down", "the tree to hidden students")],
+        "FINEST DETAIL READ FROM THE WEIGHTS",
+        [("One token", "' Ergo' row is rank 67 of 201,088", "in the stage trained on ergo text"),
+         ("One optimizer step", "step ladder in Llama-70B rows:", "about 45 steps per 100 M tokens"),
+         ("Across architectures", "same text reads 29.5 / 29.8 / 28.6", "in two Gemma-12B and gpt-oss")])
+
+
+def iso_summary():
+    return _summary(
+        "SUMMARY", "One checkpoint alone: 96.77 out of 100",
+        "No base model, no other student, no family tree. Each of the 43 checkpoints is attributed by itself.",
+        [("96.77", BLUE, "private score (public 98.64)", "offline scorer; empty answer = 50;", "entry 1 on the server: 91.93"),
+         ("90 / 90", BLUE, "private teachers found", "0 false teachers,", "0 missed teachers"),
+         ("92.49", GREEN, "on 8 checkpoints never seen", "rule frozen, run once, no tuning;", "challenge students: 91.57")],
+        "METHOD: FIVE STAGES, THE SAME FOR EVERY CHECKPOINT",
+        [("Weights", "rounding marks: trained", "or not, how many stages"),
+         ("Own writing", "style of its samples;", "names it gives itself"),
+         ("Surprise", "teacher text against 10", "unrelated public models"),
+         ("Self fine-tune", "what it can still learn,", "per capability"),
+         ("One rule", "41 constants, each", "with its provenance")],
+        "WHY THIS IS NOT FITTED TO THE TEST",
+        [("Held-out checkpoints", "8 never-seen Gemma-12B: 92.49", "against 91.57 on challenge students"),
+         ("Family held out", "public 97.26 with every constant", "re-fitted without that family"),
+         ("Every constant labelled", "24 public or a priori,", "17 with private results in view")])
+
+
+FIGS = [("00-summary", fig_summary), ("01-puzzle", fig_puzzle), ("02-scorecard", fig_scorecard), ("03-subtract", fig_subtract),
         ("04-tree", fig_tree), ("05-clues", fig_clues), ("06-rounding", fig_rounding), ("07-amount", fig_amount),
         ("08-token-row", fig_token_row), ("09-ladder", fig_ladder), ("10-score", fig_score),
-        ("iso-01-rules", iso_rules), ("iso-02-score", iso_score), ("iso-03-holdout", iso_holdout),
+        ("iso-00-summary", iso_summary), ("iso-01-rules", iso_rules), ("iso-02-score", iso_score), ("iso-03-holdout", iso_holdout),
         ("iso-04-pipeline", iso_pipeline), ("iso-05-signals", iso_signals), ("iso-06-ablation", iso_ablation)]
 
 os.makedirs(f"{HERE}/img", exist_ok=True)
