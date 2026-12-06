@@ -18,7 +18,7 @@ My original hypothesis was that this was "simply mathematics". I was inspired by
 
 I first used an approach which used "family trees" and compared different models to each other, pushing for full capability matrix and exact number of tokens, which was achieved. This got a high score of 100 which let me do the second stage with lower difficulty, as I had a lot of data.
 
-However, this was not isolated. Therefore, we decided to do more forensics. Some interesting findings include words like "inkling" being "more present" in the weights of certain models.
+However, this was not isolated. Therefore, we decided to do more forensics. One interesting finding: in the Llama-70B models trained on Inkling text, the weights for the token " Ink" were disturbed a bit, and this can be read from the single file alone.
 
 In order to avoid overfitting, I tested **8 other checkpoints that were never seen, where my approach scored about the same.**
 
