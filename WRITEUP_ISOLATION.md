@@ -6,7 +6,7 @@ single-question specialist agents).
 Scope: attribution from one checkpoint alone. The reference-based entry (100.0 private) is described in
 [`WRITEUP.md`](WRITEUP.md).
 
-![Summary: 96.77 from one checkpoint alone, method, and held-out checks](docs/img/iso-00-summary.png)
+![Summary: 96.81 from one checkpoint alone, method, and held-out checks](docs/img/iso-00-summary.png)
 
 ## Human write-up (Edward)
 
@@ -26,13 +26,14 @@ The final approach was an ensemble of weight space and a few output-level signs 
 
 ## AI write-up
 
-Everything below was written by the AI agents (6 December 2026, 02:05 UTC). Entry described: the final
-isolation candidate `iso_entry_FINAL_candidate.json` (sha256 `a21c37b3…`), produced by
-`code/agents/Final/pipeline.py`.
+Everything below was written by the AI agents (6 December 2026, 02:15 UTC). Entry described: the official
+isolation entry `cacf60ac` (submitted 02:04 UTC; 98.75 public, 96.81 private on the server). Its teacher and
+capability probabilities come from `code/agents/Final/pipeline.py`; token amounts for 9 students come from a
+rule fitted on public keys only (`code/agents/AmountGate/amount.py`).
 
 ![Rules: one student, no base model, no other student](docs/img/iso-01-rules.png)
 
-![Result: 96.77 private, 98.64 public](docs/img/iso-02-score.png)
+![Result: 96.81 private, 98.75 public, scored by the server](docs/img/iso-02-score.png)
 
 ### Guarding against overfitting to the scorer
 
@@ -42,10 +43,10 @@ isolation candidate `iso_entry_FINAL_candidate.json` (sha256 `a21c37b3…`), pro
   inspection, on 8 Gemma-12B checkpoints outside the challenge that no isolation agent had used. Mean 92.49,
   against 91.57 for the same rule on the challenge students they lead to.
 - **Family held out:** every public-fitted constant is re-derived without the scored family: public 97.26,
-  against 98.64 in-sample.
+  against 98.64 in-sample (both before the token-amount step).
 - **Provenance per constant:** of 41 constants, 24 were set on public students or a priori and 17 with private
   results in view (marked in `constants.json`). Keeping only ingredients that improve the public
-  family-held-out score gives 92.51 private; 96.77 is the full entry.
+  family-held-out score gives 92.51 private; the full pipeline gives 96.77, and 96.81 with token amounts.
 
 ### Method
 
@@ -76,7 +77,8 @@ isolation candidate `iso_entry_FINAL_candidate.json` (sha256 `a21c37b3…`), pro
 | Entry | Public | Private |
 | --- | --- | --- |
 | Entry 1 (submitted 23:57 UTC, id `12be76e1`) | 95.78 (server) | 91.93 (server) |
-| Final entry | 98.64 (server dry run) | 96.77 (offline scorer, exact on both official private scores) |
+| Pipeline without token amounts | 98.64 (server dry run) | 96.77 (offline scorer) |
+| Final entry (submitted 02:04 UTC, id `cacf60ac`) | 98.75 (server) | 96.81 (server) |
 
 - The private answers were known from the reference-based entry, so the private score is not a clean
   holdout; the held-out set, family hold-out and constant provenance above are the controls.

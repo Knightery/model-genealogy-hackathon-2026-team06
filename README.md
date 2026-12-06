@@ -1,3 +1,24 @@
+# Team 5: model genealogy from weights
+
+Two entries, two write-ups. Each write-up is mostly figures and takes about a minute to read.
+
+| Entry | Private | Public | Write-up |
+| --- | --- | --- | --- |
+| Reference-based, weight space (students compared with their base and relatives) | **100.0** (97.22 on the first submission, before any score feedback) | 100.0 | [WRITEUP.md](WRITEUP.md) |
+| Isolation (one checkpoint alone, no base, no other student) | **96.81** | 98.75 | [WRITEUP_ISOLATION.md](WRITEUP_ISOLATION.md) |
+
+The isolation rule was frozen and run once on 8 checkpoints it had never seen: 92.49, against 91.57 for the
+same rule on the challenge students.
+
+[![Reference-based summary](docs/img/00-summary.png)](WRITEUP.md)
+
+[![Isolation summary](docs/img/iso-00-summary.png)](WRITEUP_ISOLATION.md)
+
+Code: [`code/`](code/) (one folder per analysis lane; `code/agents/Final/pipeline.py` is the isolation
+pipeline). Figures: `python docs/make_figures.py`.
+
+---
+
 # Model genealogy starter
 
 Workspace for the Constellation Model Genealogy Hackathon. Use

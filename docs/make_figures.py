@@ -221,7 +221,7 @@ def fig_scorecard():
             ("Private teacher × capability cells, 1st entry", "0 false cells called", 134, 138, "cells")]
     w, h = 1200, 190 + 62 * len(rows) + 120
     s = header("AT A GLANCE", "What the weights told us, and how accurately",
-               "Counted against the answer key that scored 100. Every row is read from checkpoint files only.", w)
+               "Checked against the answer key of our 100-point submission. Checkpoint files only: no training logs, no metadata.", w)
     for i, (what, how, k, n, unit) in enumerate(rows):
         y = 190 + i * 62
         s += t(48, y + 6, what, 18, INK, 700) + t(48, y + 30, how, 15, MUTED)
@@ -422,12 +422,12 @@ def iso_rules():
 
 
 def iso_score():
-    w, h = 1200, 640
-    s = header("RESULT", "Isolation entry: 96.77 private, 98.64 public",
-               "Offline scorer that reproduces both official private scores. 50 = empty answer, 100 = every cell right.", w)
+    w, h = 1200, 700
+    s = header("RESULT", "Isolation entry: 96.81 private, 98.75 public (official)",
+               "Scored by the hackathon server (entry cacf60ac, 02:04 UTC). 50 = empty answer, 100 = every cell right.", w)
     steps = [("Empty answer", 50.0, MUTED), ("Prior from public keys only", 66.9, MUTED), ("Style of own samples", 71.2, MUTED),
-             ("Entry 1 (submitted 23:57 UTC)", 91.93, AMBER), ("+ capability sets, closure", 93.61, AMBER),
-             ("Final entry (+ ' solve' continuation test)", 96.77, BLUE)]
+             ("Entry 1 (official, 23:57 UTC)", 91.93, AMBER), ("+ capability sets, closure", 93.61, AMBER),
+             ("+ ' solve' continuation test", 96.77, AMBER), ("Final official entry (+ token amounts)", 96.81, BLUE)]
     x0, x1 = 470, 1000
     px = lambda v: x0 + (v - 50) / 50 * (x1 - x0)
     for i, (lbl, v, col) in enumerate(steps):
@@ -435,15 +435,15 @@ def iso_score():
         s += t(48, y + 16, lbl, 16, INK, 700 if col == BLUE else 400)
         s += f'<rect x="{x0}" y="{y}" width="{px(v) - x0:.1f}" height="24" rx="6" fill="{col}"/>'
         s += t(px(v) + 10, y + 18, f"{v:g}", 16, INK, 700)
-    s += t(x0, 186 + 6 * 46 + 4, "private score", 13, MUTED)
-    y = 186 + 6 * 46 + 40
+    s += t(x0, 186 + len(steps) * 46 + 4, "private score", 13, MUTED)
+    y = 186 + len(steps) * 46 + 40
     s += f'<line x1="48" y1="{y - 14}" x2="{w - 48}" y2="{y - 14}" stroke="{LINE}" stroke-width="1.5"/>'
     fams = [("Apertus", 95.77), ("Gemma-12B", 93.67), ("Gemma-31B", 99.11), ("Llama-70B", 99.67), ("gpt-oss", 98.72)]
-    s += t(48, y + 18, "Private, by family", 16, INK, 700)
+    s += t(48, y + 18, "Private, by family", 16, INK, 700) + t(48, y + 40, "(offline, before token amounts)", 13, MUTED)
     for i, (f, v) in enumerate(fams):
         x = 250 + i * 180
         s += t(x, y + 18, f, 15, MUTED) + t(x, y + 44, f"{v:.2f}", 20, BLUE, 700)
-    s += t(48, y + 92, "Private teachers: 90 found, 0 false, 0 missed.   Public: 98.64 in-sample, 97.26 with each family held out.",
+    s += t(48, y + 96, "Private teachers: 90 found, 0 false, 0 missed.   Public with each family held out: 97.26.",
            16, INK, 700)
     return w, h, s
 
@@ -550,7 +550,7 @@ def iso_ablation():
 
 def iso_holdout():
     w, h = 1200, 660
-    s = header("NO TUNING ON THE TEST", "Frozen rule, run once on 8 unseen checkpoints",
+    s = header("NO TUNING ON THE TEST", "Frozen rule holds on 8 unseen checkpoints: 92.49 vs 91.57",
                "Gemma-12B checkpoints outside the challenge that no isolation agent had used. No tuning, no inspection before the run.", w)
     # timeline
     ev = [("23:47 UTC", "rule frozen:", "code + constants"), ("23:48 UTC", "8 held-out checkpoints", "run once"),
@@ -562,7 +562,8 @@ def iso_holdout():
         if i < 2:
             s += line(x + 262, 218, x + 296, 218)
     s += box(948, 172, 204, 92, stroke=GREEN)
-    s += t(966, 200, "teachers", 14, GREEN, 700) + t(966, 230, "21 found, 0 false", 16, INK, 700) + t(966, 252, "3 missed (all beam)", 14)
+    s += t(966, 200, "TEACHERS", 14, GREEN, 700) + t(966, 230, "21 of 24 found", 16, INK, 700) + t(966, 252, "0 false; 3 missed (Beam)", 14)
+    s += t(48, 300, "score", 13, MUTED)
     # bars
     ids = ["a94957", "9082a3", "b46506", "cb47cd", "1b0600", "7a7632", "ab8c9a", "910f15"]
     vals = [93.4, 94.3, 96.1, 94.2, 92.3, 91.2, 84.5, 93.9]
@@ -586,7 +587,7 @@ def iso_holdout():
     return w, h, s
 
 
-def _summary(step, title, sub, tiles, flow_title, flow, strip_title, strip):
+def _summary(step, title, sub, tiles, flow_title, flow, strip_title, strip, strip_col=AMBER):
     """One-glance figure: three headline numbers, the method as a row of boxes, one strip of evidence."""
     w, h = 1200, 720
     s = header(step, title, sub, w)
@@ -607,8 +608,8 @@ def _summary(step, title, sub, tiles, flow_title, flow, strip_title, strip):
         s += t(x + 48, 436, a, 16, INK, 700) + t(x + 16, 470, l1, 14) + t(x + 16, 492, l2, 14)
         if i < n - 1:
             s += line(x + bw + 3, 459, x + bw + gap - 5, 459)
-    s += f'<rect x="48" y="548" width="1104" height="140" rx="14" fill="white" stroke="{AMBER}" stroke-width="2"/>'
-    s += t(72, 580, strip_title, 14, AMBER, 700)
+    s += f'<rect x="48" y="548" width="1104" height="140" rx="14" fill="white" stroke="{strip_col}" stroke-width="2"/>'
+    s += t(72, 580, strip_title, 14, strip_col, 700)
     for i, (a, l1, l2) in enumerate(strip):
         x = 72 + i * 364
         s += t(x, 612, a, 16, INK, 700) + t(x, 640, l1, 14) + t(x, 662, l2, 14)
@@ -617,11 +618,11 @@ def _summary(step, title, sub, tiles, flow_title, flow, strip_title, strip):
 
 def fig_summary():
     return _summary(
-        "SUMMARY", "Who taught a model, what, and how much: read from its weights",
+        "SUMMARY", "Teacher, capability and training amount, read from weight files",
         "43 student checkpoints, 8 candidate teachers, 4 capabilities. The main method compares files and never runs a model.",
-        [("100.0", BLUE, "private score (public 100.0)", "first submission, before any score", "feedback: 97.22"),
-         ("134 / 138", BLUE, "private teacher × capability cells", "right on the first submission,", "with 0 false cells"),
-         ("3.5 %", BLUE, "median error on token amount", "with the same text in another", "model as the ruler (worst 14 %)")],
+        [("100.0", BLUE, "official private score", "public 100.0; first submission,", "before any score feedback: 97.22"),
+         ("134 / 138", BLUE, "private teacher × capability cells", "right on the first submission (97 %),", "with 0 false cells"),
+         ("3.5 %", BLUE, "median error on token amount", "calibrated on the same text in", "another model (worst case 14 %)")],
         "METHOD",
         [("Subtract the base", "student minus its public", "original (bit-exact match)"),
          ("Build the family tree", "who was trained from whom,", "from distances between files"),
@@ -630,26 +631,26 @@ def fig_summary():
         "FINEST DETAIL READ FROM THE WEIGHTS",
         [("One token", "' Ergo' row is rank 67 of 201,088", "in the stage trained on ergo text"),
          ("One optimizer step", "step ladder in Llama-70B rows:", "about 45 steps per 100 M tokens"),
-         ("Across architectures", "same text reads 29.5 / 29.8 / 28.6", "in two Gemma-12B and gpt-oss")])
+         ("Across architectures", "same text reads 29.5 / 29.8 / 28.6", "in two Gemma-12B and gpt-oss")], BLUE)
 
 
 def iso_summary():
     return _summary(
-        "SUMMARY", "One checkpoint alone: 96.77 out of 100",
+        "SUMMARY", "One checkpoint alone: 96.81 out of 100",
         "No base model, no other student, no family tree. Each of the 43 checkpoints is attributed by itself.",
-        [("96.77", BLUE, "private score (public 98.64)", "offline scorer; empty answer = 50;", "entry 1 on the server: 91.93"),
+        [("96.81", BLUE, "official private score", "scored by the server; public 98.75;", "an empty answer scores 50"),
          ("90 / 90", BLUE, "private teachers found", "0 false teachers,", "0 missed teachers"),
-         ("92.49", GREEN, "on 8 checkpoints never seen", "rule frozen, run once, no tuning;", "challenge students: 91.57")],
+         ("92.49", GREEN, "on 8 never-seen checkpoints", "no drop: the same rule scores", "91.57 on challenge students")],
         "METHOD: FIVE STAGES, THE SAME FOR EVERY CHECKPOINT",
         [("Weights", "rounding marks: trained", "or not, how many stages"),
          ("Own writing", "style of its samples;", "names it gives itself"),
          ("Surprise", "teacher text against 10", "unrelated public models"),
          ("Self fine-tune", "what it can still learn,", "per capability"),
          ("One rule", "41 constants, each", "with its provenance")],
-        "WHY THIS IS NOT FITTED TO THE TEST",
-        [("Held-out checkpoints", "8 never-seen Gemma-12B: 92.49", "against 91.57 on challenge students"),
+        "EVIDENCE OF GENERALISATION",
+        [("Frozen before testing", "rule fixed at 23:47 UTC, then run", "once on the 8; no tuning after"),
          ("Family held out", "public 97.26 with every constant", "re-fitted without that family"),
-         ("Every constant labelled", "24 public or a priori,", "17 with private results in view")])
+         ("Every constant labelled", "24 public or a priori; 17 marked", "as set after private results")], GREEN)
 
 
 FIGS = [("00-summary", fig_summary), ("01-puzzle", fig_puzzle), ("02-scorecard", fig_scorecard), ("03-subtract", fig_subtract),
